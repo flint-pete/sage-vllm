@@ -2,16 +2,16 @@
 # Single-stage build: vLLM server + plugin application
 # Target: Sage Thor nodes (128 GB unified memory, Blackwell GPU)
 #
-# Base image: NVIDIA PyTorch 25.04 — CUDA 12.9, PyTorch 2.7, Python 3.12
+# Base image: NVIDIA PyTorch 25.08 — CUDA 13.0, PyTorch 2.8, Python 3.12
 # Supports Blackwell GPUs (sm_120/sm_121) natively. Requires driver R575+.
-FROM nvcr.io/nvidia/pytorch:25.04-py3
+FROM nvcr.io/nvidia/pytorch:25.08-py3
 
 WORKDIR /app
 
 # Lock the NVIDIA-built PyTorch so pip cannot replace it.
 # The base image ships torch compiled with Blackwell sm_120/sm_121 CUDA kernels.
 # Generic PyPI torch lacks these kernels → "unable to find an engine" at runtime.
-# NOTE: 25.04-py3 does NOT ship torchaudio — only torch + torchvision.
+# NOTE: 25.08-py3 does NOT ship torchaudio — only torch + torchvision.
 RUN TORCH_VER=$(python3 -c "import torch; print(torch.__version__)") && \
     TV_VER=$(python3 -c "import torchvision; print(torchvision.__version__)") && \
     printf "torch==%s\ntorchvision==%s\n" "$TORCH_VER" "$TV_VER" > /tmp/constraints.txt && \
